@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: silver-support
+  datasource:
+    # ローカルファイル永続化モード（./data/silver_db.mv.db に保存）
+    url: jdbc:h2:file:./data/silver_db;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console # ブラウザから http://localhost:8080/h2-console でDB中身を確認可能
+  jpa:
+    hibernate:
+      ddl-auto: update # Entity定義からテーブル・インデックスを自動生成・更新
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+  servlet:
+    session:
+      # 非機能要件 4.2：フル模試中のタイムアウト防止のため180分に設定
+      timeout: 180m
