@@ -1,0 +1,11 @@
+term_name,category,summary,detail
+ポリモーフィズム,INHERITANCE,同じメソッド呼び出しで、実際のインスタンスの型に応じた異なる振る舞いをさせる性質（多態性）。,親クラスやインタフェース型の変数に子クラスのインスタンスを代入し、オーバーライドされたメソッドを呼び出すことで実行時の型に応じた処理が動的に選択されます。
+オーバーライド,INHERITANCE,スーパークラスで定義されたメソッドを、サブクラスで同じシグネチャ（名前・引数）のまま再定義すること。,アクセス修飾子は親より狭くできない、戻り値は共変戻り値（同じかサブタイプ）である必要がある、checked例外は親より広い例外をスローできない、といった制約が頻出です。
+オーバーロード,INSTANCES_METHODS,同じクラス内で、メソッド名は同じだが「引数の型・数・並び順」が異なるメソッドを複数定義すること。,戻り値の型やアクセス修飾子だけが異なる場合はコンパイルエラーになります。
+ラムダ式,FUNCTIONAL_LAMBDA,関数型インタフェース（抽象メソッドを1つだけ持つインタフェース）の実装を簡潔に記述する構文。,(引数) -> { 処理 } の形式で記述します。引数が1つの場合は丸括弧を省略でき、処理が1文のreturnのみの場合は波括弧とreturnを省略できます。
+関数型インタフェース,FUNCTIONAL_LAMBDA,実装すべき抽象メソッドを1つだけ持つインタフェース。@FunctionalInterfaceアノテーションを付与できる。,Java標準APIの Predicate<T>（boolean test(T)）、Consumer<T>（void accept(T)）、Function<T,R>（R apply(T)）、Supplier<T>（T get()）の4つは試験の超頻出です。
+チェック例外,EXCEPTIONS,Exceptionのサブクラス（RuntimeExceptionを除く）で、コンパイル時にtry-catchまたはthrows宣言が強制される例外。,IOExceptionやSQLExceptionなどが該当します。処理や宣言を怠るとコンパイルエラーになります。
+非チェック例外,EXCEPTIONS,RuntimeExceptionおよびそのサブクラス（またはError系）で、コンパイル時の例外処理が強制されない例外。,NullPointerException、ArrayIndexOutOfBoundsException、ClassCastException、IllegalArgumentException などが代表例です。
+StringBuilder,DATA_TYPES,文字列の結合や変更を効率よく行うための可変（ミュータブル）な文字列クラス。,不変（イミュータブル）なStringクラスと異なり、append()やinsert()メソッドを呼び出すと自身のインスタンス内容が直接書き換わります。
+var（型推論）,DATA_TYPES,ローカル変数の宣言時に、右辺の初期化子からコンパイラがデータ型を自動推論する予約語（Java 10以降）。,ローカル変数にのみ使用可能で、フィールド（メンバ変数）、メソッドの引数、戻り値の型には使用できません。また、nullのみでの初期化や初期値なしの宣言もコンパイルエラーです。
+拡張for文,LOOPS,配列やCollectionの全要素を先頭から順番に取り出して処理するためのループ構文。,for (要素の型 変数名 : 配列またはCollection) の形式で書きます。ループ中に要素の削除やインデックス番号の直接参照を行う用途には不向きです。

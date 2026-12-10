@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>トップ（モード選択） | Java SE Silver 学習支援</title>
+</head>
+<body>
+<section>
+    <!-- ヘッダーバナー＆学習サマリー -->
+    <div class="p-4 mb-4 bg-white rounded-3 shadow-sm border">
+        <div class="row align-items-center">
+            <div class="col-md-7">
+                <h1 class="h3 fw-bold mb-2">Java SE Silver 試験対策ダッシュボード</h1>
+                <p class="text-muted mb-0">
+                    学習モードでの反復演習・弱点キーワード分析・本番準拠の模擬試験で合格を目指しましょう。
+                </p>
+            </div>
+            <div class="col-md-5 mt-3 mt-md-0">
+                <div class="row text-center g-2">
+                    <div class="col-4">
+                        <div class="p-2 bg-light rounded border">
+                            <div class="small text-muted">登録問題数</div>
+                            <div class="h5 fw-bold mb-0 text-primary" th:text="${totalQuestions} + ' 問'">0 問</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 bg-light rounded border">
+                            <div class="small text-muted">総解答数</div>
+                            <div class="h5 fw-bold mb-0 text-dark" th:text="${totalAttempts} + ' 回'">0 回</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 bg-light rounded border">
+                            <div class="small text-muted">全体正答率</div>
+                            <div class="h5 fw-bold mb-0 text-success" th:text="${accuracyRate} + ' %'">0.0 %</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- モード選択カード一覧（REQ-01） -->
+    <div class="row g-4">
+        <!-- 1. 学習モード -->
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm border-primary border-opacity-50">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-primary fs-6 me-2"><i class="bi bi-pencil-square"></i></span>
+                        <h2 class="h5 card-title fw-bold mb-0">学習モード（1問1答・弱点克服）</h2>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">
+                        ジャンル（章別）・問題数・出題対象（全問 / 未解答 / 苦手問題のみ）を指定して演習します。1問ごとに即時採点・解説表示およびJava専門用語の自動注釈が利用できます。
+                    </p>
+                    <a th:href="@{/study/setup}" class="btn btn-primary w-100 fw-bold">
+                        学習条件を設定して開始 <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. テストモード -->
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm border-danger border-opacity-50">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-danger fs-6 me-2"><i class="bi bi-stopwatch"></i></span>
+                        <h2 class="h5 card-title fw-bold mb-0">テストモード（本番準拠模擬試験）</h2>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">
+                        制限時間タイマー付きの本番形式で実力を試します。終了後に一括採点・合否判定（合格ライン63%）と詳細解説を確認できます。
+                    </p>
+                    <div class="d-flex gap-2">
+                        <a th:href="@{/exam/start(mode='EXAM_FULL')}" class="btn btn-danger flex-grow-1 fw-bold">
+                            本番フル模試 (80問/180分)
+                        </a>
+                        <a th:href="@{/exam/start(mode='EXAM_HALF')}" class="btn btn-outline-danger fw-bold">
+                            ハーフ模試 (40問/90分)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 学習履歴・弱点分析 -->
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-success fs-6 me-2"><i class="bi bi-graph-up"></i></span>
+                        <h2 class="h5 card-title fw-bold mb-0">学習履歴・弱点分析ダッシュボード</h2>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">
+                        ジャンル別の正答率や、正答率60%未満・「自信なし」と判定された苦手問題一覧、不正解問題に頻出する弱点キーワードTOP5を確認できます。
+                    </p>
+                    <a th:href="@{/analytics}" class="btn btn-outline-success w-100 fw-bold">
+                        分析ダッシュボードを見る <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Java用語集 -->
+        <div class="col-md-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <span class="badge bg-secondary fs-6 me-2"><i class="bi bi-book"></i></span>
+                        <h2 class="h5 card-title fw-bold mb-0">Java SE Silver 専門用語集</h2>
+                    </div>
+                    <p class="card-text text-muted flex-grow-1">
+                        試験頻出のJava専門用語（現在 <span class="fw-bold" th:text="${totalTerms}">0</span> 語登録済み）をカテゴリ別・キーワード検索で素早く確認できます。
+                    </p>
+                    <a th:href="@{/terms}" class="btn btn-outline-secondary w-100 fw-bold">
+                        用語集を開く <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
