@@ -25,5 +25,6 @@ replay_pid*
 
 # Local study data & DB (Copyright protection)
 /local-data/
-data/
+/data/
+
 /target/
