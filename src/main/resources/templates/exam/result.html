@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>模擬試験結果・解説 | Java SE Silver 学習支援</title>
+</head>
+<body>
+<section>
+    <!-- 合否判定サマリーカード（REQ-06） -->
+    <div class="card shadow-sm mb-4"
+         th:classappend="${exam.passed} ? 'border-success' : 'border-danger'">
+        <div class="card-body p-4 text-center">
+            <span class="badge bg-secondary mb-2" th:text="${exam.mode.displayName}">テストモード</span>
+
+            <div th:if="${exam.passed}" class="my-2">
+                <span class="badge bg-success fs-4 px-4 py-2">
+                    <i class="bi bi-award-fill me-2"></i>合格（PASSED）
+                </span>
+            </div>
+            <div th:unless="${exam.passed}" class="my-2">
+                <span class="badge bg-danger fs-4 px-4 py-2">
+                    <i class="bi bi-x-octagon-fill me-2"></i>不合格（FAILED）
+                </span>
+            </div>
+
+            <p class="text-muted small mb-4">合格ライン：63.0% 以上</p>
+
+            <div class="row justify-content-center g-3 mb-3">
+                <div class="col-6 col-md-3">
+                    <div class="p-3 bg-light rounded border">
+                        <div class="small text-muted">正答数</div>
+                        <div class="h4 fw-bold mb-0">
+                            <span th:text="${exam.correctCount}">0</span> / <span th:text="${exam.totalCount}">80</span> 問
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-3 bg-light rounded border">
+                        <div class="small text-muted">正答率（スコア）</div>
+                        <div class="h4 fw-bold mb-0"
+                             th:classappend="${exam.passed} ? 'text-success' : 'text-danger'"
+                             th:text="${scoreRateFormatted} + ' %'">0.0 %</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2">
+                <a th:href="@{/}" class="btn btn-outline-secondary">トップへ戻る</a>
+                <a th:href="@{/study/setup}" class="btn btn-primary">学習モードで弱点を復習する</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全問詳細振り返り＆解説一覧 -->
+    <h2 class="h5 fw-bold mb-3"><i class="bi bi-list-check me-2"></i>全問解答・解説一覧</h2>
+
+    <div th:each="res : ${exam.results}" class="card shadow-sm mb-3"
+         th:classappend="${res.correct} ? 'border-success border-opacity-50' : 'border-danger border-opacity-50'">
+        <div class="card-header d-flex justify-content-between align-items-center"
+             th:classappend="${res.correct} ? 'bg-success-subtle' : 'bg-danger-subtle'">
+            <div class="fw-bold">
+                <span th:if="${res.correct}" class="badge bg-success me-2">正解</span>
+                <span th:unless="${res.correct}" class="badge bg-danger me-2">不正解</span>
+                第 <span th:text="${res.questionNumber}">1</span> 問
+                <span class="text-muted small ms-2"
+                      th:text="'（第' + ${res.question.category.chapterNo} + '章：' + ${res.question.category.displayName} + '）'"></span>
+            </div>
+            <span th:if="${res.flagged}" class="badge bg-warning text-dark">
+                <i class="bi bi-flag-fill me-1"></i>見直しフラグ有
+            </span>
+        </div>
+
+        <div class="card-body">
+            <p class="fw-bold mb-2" style="white-space: pre-wrap;" th:text="${res.question.questionText}"></p>
+
+            <div th:if="${res.question.codeSnippet != null and !res.question.codeSnippet.isEmpty()}" class="mb-3">
+                <pre class="code-block mb-0" th:text="${res.question.codeSnippet}"></pre>
+            </div>
+
+            <ul class="list-group mb-3">
+                <li th:each="choice : ${res.question.choices}"
+                    class="list-group-item d-flex justify-content-between align-items-center"
+                    th:classappend="${choice.correct} ? 'list-group-item-success' :
+                                     (${res.selectedOrders.contains(choice.displayOrder)} ? 'list-group-item-danger' : '')">
+                    <span style="white-space: pre-wrap;" th:text="${choice.choiceText}"></span>
+                    <span class="ms-2 flex-shrink-0">
+                        <span th:if="${choice.correct}" class="badge bg-success">正解</span>
+                        <span th:if="${res.selectedOrders.contains(choice.displayOrder)}" class="badge bg-dark">あなたの選択</span>
+                    </span>
+                </li>
+            </ul>
+
+            <div class="p-3 bg-light rounded border">
+                <div class="fw-bold small text-primary mb-1"><i class="bi bi-lightbulb-fill text-warning me-1"></i>解説</div>
+                <p class="mb-0 small" style="white-space: pre-wrap;" th:utext="${annotatedExplanations[res.question.id]}"></p>
+                <!-- <div class="fw-bold small text-primary mb-1"><i class="bi bi-lightbulb-fill text-warning me-1"></i>解説</div>-->
+                <!-- <p class="mb-0 small" style="white-space: pre-wrap;" th:text="${res.question.explanation}"></p>-->
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

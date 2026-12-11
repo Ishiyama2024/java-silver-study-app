@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>模擬試験実施中 | Java SE Silver 学習支援</title>
+</head>
+<body>
+<section>
+    <!-- 上部ステータスバー（モード名・残り時間タイマー・一括採点ボタン） -->
+    <div class="card shadow-sm mb-3 border-danger">
+        <div class="card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <span class="badge bg-danger me-2" th:text="${exam.mode.displayName}">テストモード</span>
+                <span class="fw-bold">
+                    問題 <span class="text-danger fs-5" th:text="${currentNumber}">1</span> / <span th:text="${exam.totalCount}">80</span>
+                </span>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="fs-5 fw-bold font-monospace bg-dark text-warning px-3 py-1 rounded">
+                    <i class="bi bi-stopwatch me-1"></i>残り時間: <span id="timerDisplay">--:--:--</span>
+                </div>
+                
+                <!-- 修正前 -->
+                <!-- <button type="button" class="btn btn-danger fw-bold" data-bs-toggle="modal" data-bs-target="#submitConfirmModal"> -->
+                
+                <!-- 修正後 -->
+                <button type="button" class="btn btn-danger fw-bold" onclick="openSubmitModal()">
+                    <i class="bi bi-send-check me-1"></i>試験を終了して採点
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- 左側：問題出題エリア -->
+        <div class="col-lg-8">
+            <form id="examForm" th:action="@{/exam/save}" method="post">
+                <input type="hidden" name="action" id="formAction" value="next">
+                <input type="hidden" name="targetIndex" id="targetIndexInput" value="">
+
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span th:if="${question.multipleChoice}" class="badge bg-warning text-dark">
+                                    <i class="bi bi-check2-square me-1"></i>複数選択（該当するものをすべて選択）
+                                </span>
+                                <span th:unless="${question.multipleChoice}" class="badge bg-info text-dark">
+                                    <i class="bi bi-record-circle me-1"></i>単一選択（1つ選択）
+                                </span>
+                            </div>
+
+                            <!-- 見直しフラグチェックボックス（REQ-07） -->
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="reviewFlagCheck"
+                                       name="reviewFlag" value="true" th:checked="${exam.currentFlagged}">
+                                <label class="form-check-label fw-bold text-warning-emphasis" for="reviewFlagCheck">
+                                    <i class="bi bi-flag-fill text-warning me-1"></i>あとで見直す
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 問題文 -->
+                        <p class="fs-5 fw-bold mb-3" style="white-space: pre-wrap;" th:text="${question.questionText}"></p>
+
+                        <!-- コードスニペット -->
+                        <div th:if="${question.codeSnippet != null and !question.codeSnippet.isEmpty()}" class="mb-4">
+                            <pre class="code-block mb-0" th:text="${question.codeSnippet}"></pre>
+                        </div>
+
+                        <!-- 選択肢 -->
+                        <div class="list-group mb-4">
+                            <label th:each="choice : ${question.choices}"
+                                   class="list-group-item list-group-item-action d-flex align-items-start gap-3 p-3"
+                                   style="cursor: pointer;">
+                                <input th:type="${question.multipleChoice ? 'checkbox' : 'radio'}"
+                                       name="selectedOrders"
+                                       th:value="${choice.displayOrder}"
+                                       th:checked="${exam.currentAnswers.contains(choice.displayOrder)}"
+                                       class="form-check-input mt-1 flex-shrink-0">
+                                <div class="flex-grow-1" style="white-space: pre-wrap;" th:text="${choice.choiceText}"></div>
+                            </label>
+                        </div>
+
+                        <!-- 前へ・次へナビゲーション -->
+                        <div class="d-flex justify-content-between pt-3 border-top">
+                            <button type="button" class="btn btn-outline-secondary px-4"
+                                    th:disabled="${exam.currentIndex == 0}"
+                                    onclick="submitNavigation('prev', null)">
+                                <i class="bi bi-arrow-left me-1"></i>前の問題
+                            </button>
+
+                            <button th:if="${exam.currentIndex + 1 < exam.totalCount}"
+                                    type="button" class="btn btn-primary px-4 fw-bold"
+                                    onclick="submitNavigation('next', null)">
+                                保存して次の問題へ <i class="bi bi-arrow-right ms-1"></i>
+                            </button>
+                            <!-- 修正前 -->
+                            <!-- <button th:unless="${exam.currentIndex + 1 < exam.totalCount}" type="button" class="btn btn-danger px-4 fw-bold" data-bs-toggle="modal" data-bs-target="#submitConfirmModal"> -->
+
+                            <!-- 修正後 -->
+                            <button th:unless="${exam.currentIndex + 1 < exam.totalCount}"
+                                    type="button" class="btn btn-danger px-4 fw-bold"
+                                    onclick="openSubmitModal()">
+                                保存して採点確認へ <i class="bi bi-check-circle ms-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- 右側：問題番号ジャンプナビゲーション（REQ-07） -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light fw-bold">
+                    <i class="bi bi-grid-3x3-gap me-1"></i>問題一覧ナビゲーション
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 small mb-3">
+                        <span><span class="badge bg-primary">■</span> 現在</span>
+                        <span><span class="badge bg-success">■</span> 解答済</span>
+                        <span><span class="badge bg-outline-secondary border text-dark">□</span> 未解答</span>
+                        <span><i class="bi bi-flag-fill text-warning"></i> 見直し</span>
+                    </div>
+
+                    <div class="d-grid gap-1" style="grid-template-columns: repeat(5, 1fr);">
+                        <button th:each="qid, stat : ${exam.questionIds}"
+                                type="button"
+                                class="btn btn-sm position-relative fw-bold"
+                                th:classappend="${stat.index == exam.currentIndex} ? 'btn-primary' :
+                                                (${exam.isAnswered(stat.index)} ? 'btn-success' : 'btn-outline-secondary')"
+                                th:onclick="'submitNavigation(\'jump\', ' + ${stat.index} + ')'">
+                            <span th:text="${stat.count}">1</span>
+                            <i th:if="${exam.reviewFlags.contains(stat.index)}"
+                               class="bi bi-flag-fill text-warning position-absolute top-0 end-0"
+                               style="font-size: 0.65rem;"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 採点確認モーダル -->
+    <div class="modal fade" id="submitConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title fw-bold">模擬試験の終了確認</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">現在の解答内容を保存して一括採点を行います。</p>
+                    <p class="text-muted small mb-0">※採点後は解答の変更はできません。よろしいですか？</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">試験に戻る</button>
+                    <button type="button" class="btn btn-danger fw-bold" onclick="submitNavigation('submit', null)">
+                        採点する
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- カウントダウンタイマー＆画面遷移スクリプト（テスト実行中は用語注釈無効：REQ-12） -->
+    <script th:inline="javascript">
+        let remainingSeconds = /*[[${remainingSeconds}]]*/ 0;
+
+        function openSubmitModal() {
+            const modalEl = document.getElementById('submitConfirmModal');
+            if (window.bootstrap && modalEl) {
+                const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                modal.show();
+            } else {
+                if (confirm('現在の解答内容を保存して一括採点を行います。よろしいですか？')) {
+                    submitNavigation('submit', null);
+                }
+            }
+        }
+
+        function submitNavigation(action, targetIndex) {
+            document.getElementById('formAction').value = action;
+            if (targetIndex !== null) {
+                document.getElementById('targetIndexInput').value = targetIndex;
+            }
+            document.getElementById('examForm').submit();
+        }
+
+        function formatTime(totalSec) {
+            const hrs = Math.floor(totalSec / 3600);
+            const mins = Math.floor((totalSec % 3600) / 60);
+            const secs = totalSec % 60;
+            return String(hrs).padStart(2, '0') + ':' +
+                   String(mins).padStart(2, '0') + ':' +
+                   String(secs).padStart(2, '0');
+        }
+
+        const timerEl = document.getElementById('timerDisplay');
+        timerEl.textContent = formatTime(remainingSeconds);
+
+        const timerInterval = setInterval(() => {
+            if (remainingSeconds <= 0) {
+                clearInterval(timerInterval);
+                alert('制限時間が終了しました。自動的に採点を行います。');
+                submitNavigation('submit', null);
+                return;
+            }
+            remainingSeconds--;
+            timerEl.textContent = formatTime(remainingSeconds);
+        }, 1000);
+    </script>
+</section>
+</body>
+</html>

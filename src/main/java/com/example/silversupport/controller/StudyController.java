@@ -17,6 +17,7 @@ import com.example.silversupport.entity.Question;
 import com.example.silversupport.enums.QuestionCategory;
 import com.example.silversupport.enums.StudyFilterType;
 import com.example.silversupport.service.StudyService;
+import com.example.silversupport.service.TermAnnotationService;
 
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -28,8 +29,10 @@ public class StudyController {
 
     private final StudyService studyService;
 
-    private static final String SESSION_KEY = "STUDY_SESSION";
+    private final TermAnnotationService termAnnotationService;
 
+    private static final String SESSION_KEY = "STUDY_SESSION";
+    
     @GetMapping("/setup")
     public String showSetup(Model model) {
         if (!model.containsAttribute("setupForm")) {
@@ -73,7 +76,12 @@ public class StudyController {
         model.addAttribute("question", question);
         model.addAttribute("currentNumber", studySession.getCurrentIndex() + 1);
         model.addAttribute("totalCount", studySession.getTotalCount());
-
+        
+        // 解答済みの場合のみ解説文を自動注釈化（REQ-12）
+        if (studySession.isAnswered()) {
+            model.addAttribute("annotatedExplanation",
+                    termAnnotationService.annotateText(question.getExplanation()));
+        }
         return "study/question";
     }
 

@@ -126,8 +126,11 @@
                         </span>
                     </div>
                     <hr>
+                    
                     <h6 class="fw-bold"><i class="bi bi-lightbulb-fill text-warning me-1"></i>解説</h6>
-                    <p class="mb-0" style="white-space: pre-wrap;" th:text="${question.explanation}"></p>
+                    <p class="mb-0" style="white-space: pre-wrap;" th:utext="${annotatedExplanation}"></p>
+					<!-- <h6 class="fw-bold"><i class="bi bi-lightbulb-fill text-warning me-1"></i>解説</h6>-->
+					<!-- <p class="mb-0" style="white-space: pre-wrap;" th:text="${question.explanation}"></p>-->
                 </div>
 
                 <!-- 次へボタン -->
