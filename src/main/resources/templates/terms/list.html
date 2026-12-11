@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Java専門用語集 | Java SE Silver 学習支援</title>
+</head>
+<body>
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 fw-bold mb-0"><i class="bi bi-book text-primary me-2"></i>Java SE Silver 専門用語集</h1>
+        <span class="badge bg-secondary fs-6" th:text="${#lists.size(terms)} + ' 件表示'">0 件表示</span>
+    </div>
+
+    <!-- カテゴリ絞り込み＆キーワード検索フォーム（REQ-13） -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form th:action="@{/terms}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="categoryFilter" class="form-label fw-bold small">カテゴリ（章別）</label>
+                    <select id="categoryFilter" name="category" class="form-select">
+                        <option value="">すべてのカテゴリ</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.name()}"
+                                th:selected="${selectedCategory == cat}"
+                                th:text="'第' + ${cat.chapterNo} + '章：' + ${cat.displayName}">
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <label for="keywordInput" class="form-label fw-bold small">キーワード検索（用語名・解説）</label>
+                    <input type="text" id="keywordInput" name="keyword" class="form-control"
+                           placeholder="例：オーバーライド、Predicate、不変..."
+                           th:value="${keyword}">
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1 fw-bold">
+                        <i class="bi bi-search me-1"></i>検索
+                    </button>
+                    <a th:href="@{/terms}" class="btn btn-outline-secondary">クリア</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 検索結果0件時 -->
+    <div th:if="${#lists.isEmpty(terms)}" class="alert alert-info">
+        <i class="bi bi-info-circle me-2"></i>指定された条件に一致する用語は見つかりませんでした。
+    </div>
+
+    <!-- 用語一覧カード -->
+    <div class="row g-3" th:unless="${#lists.isEmpty(terms)}">
+        <div class="col-md-6" th:each="term : ${terms}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h2 class="h5 fw-bold text-primary mb-0" th:text="${term.termName}">用語名</h2>
+                    <span class="badge bg-light text-dark border"
+                          th:text="'第' + ${term.category.chapterNo} + '章：' + ${term.category.displayName}">
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="fw-bold text-dark mb-2" th:text="${term.summary}">一言要約</p>
+                    <p class="text-muted small mb-0" style="white-space: pre-wrap;" th:text="${term.detail}">詳細解説</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
