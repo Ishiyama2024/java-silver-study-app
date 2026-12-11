@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>問題演習（学習モード） | Java SE Silver 学習支援</title>
+</head>
+<body>
+<section>
+    <!-- 進捗ヘッダー -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <span class="badge bg-primary me-2">学習モード</span>
+            <span class="badge bg-secondary"
+                  th:text="'第' + ${question.category.chapterNo} + '章：' + ${question.category.displayName}">
+            </span>
+            <span class="text-muted small ms-2" th:text="'[' + ${question.questionCode} + ']'"></span>
+        </div>
+        <div class="fw-bold">
+            問題 <span class="text-primary fs-5" th:text="${currentNumber}">1</span> / <span th:text="${totalCount}">10</span>
+        </div>
+    </div>
+
+    <!-- プログレスバー -->
+    <div class="progress mb-4" style="height: 8px;">
+        <div class="progress-bar bg-primary" role="progressbar"
+             th:style="'width: ' + (${currentNumber} * 100 / ${totalCount}) + '%'"></div>
+    </div>
+
+    <!-- バリデーションエラー -->
+    <div th:if="${validationError}" class="alert alert-danger d-flex align-items-center" role="alert">
+        <i class="bi bi-exclamation-circle-fill me-2"></i>
+        <div th:text="${validationError}"></div>
+    </div>
+
+    <!-- 問題カード -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="mb-2">
+                <span th:if="${question.multipleChoice}" class="badge bg-warning text-dark">
+                    <i class="bi bi-check2-square me-1"></i>複数選択（該当するものをすべて選択）
+                </span>
+                <span th:unless="${question.multipleChoice}" class="badge bg-info text-dark">
+                    <i class="bi bi-record-circle me-1"></i>単一選択（1つ選択）
+                </span>
+            </div>
+
+            <!-- 問題文 -->
+            <p class="fs-5 fw-bold mb-3" style="white-space: pre-wrap;" th:text="${question.questionText}"></p>
+
+            <!-- ソースコード（存在する場合のみ） -->
+            <div th:if="${question.codeSnippet != null and !question.codeSnippet.isEmpty()}" class="mb-4">
+                <pre class="code-block mb-0" th:text="${question.codeSnippet}"></pre>
+            </div>
+
+            <!-- 解答フォーム（未解答時） -->
+            <form th:if="${!sessionData.answered}" th:action="@{/study/answer}" method="post">
+                <div class="list-group mb-4">
+                    <label th:each="choice : ${question.choices}"
+                           class="list-group-item list-group-item-action d-flex align-items-start gap-3 p-3"
+                           style="cursor: pointer;">
+                        <!-- 単一選択ラジオ / 複数選択チェックボックスの動的切替（REQ-03） -->
+                        <input th:type="${question.multipleChoice ? 'checkbox' : 'radio'}"
+                               name="selectedOrders"
+                               th:value="${choice.displayOrder}"
+                               class="form-check-input mt-1 flex-shrink-0">
+                        <div class="flex-grow-1" style="white-space: pre-wrap;" th:text="${choice.choiceText}"></div>
+                    </label>
+                </div>
+
+                <!-- 確信度（自信なし）チェックボックス（REQ-03） -->
+                <div class="form-check form-switch mb-4 p-3 bg-light rounded border">
+                    <input class="form-check-input ms-0 me-2" type="checkbox" id="unconfidentCheck"
+                           name="unconfident" value="true">
+                    <label class="form-check-label fw-bold text-secondary" for="unconfidentCheck">
+                        <i class="bi bi-question-circle me-1"></i>自信なし（正解しても「苦手問題」として復習リストに残す）
+                    </label>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a th:href="@{/study/setup}" class="btn btn-outline-secondary">中断して条件設定へ</a>
+                    <button type="submit" class="btn btn-primary px-5 fw-bold">
+                        解答を確定する <i class="bi bi-check-lg ms-1"></i>
+                    </button>
+                </div>
+            </form>
+
+            <!-- 採点結果＆選択肢ハイライト（解答済み時） -->
+            <div th:if="${sessionData.answered}">
+                <div class="list-group mb-4">
+                    <div th:each="choice : ${question.choices}"
+                         class="list-group-item d-flex align-items-start gap-3 p-3"
+                         th:classappend="${choice.correct} ? 'list-group-item-success border-success' :
+                                          (${sessionData.selectedOrders.contains(choice.displayOrder)} ? 'list-group-item-danger border-danger' : '')">
+                        <div class="mt-1">
+                            <i th:if="${choice.correct}" class="bi bi-check-circle-fill text-success fs-5"></i>
+                            <i th:if="${!choice.correct and sessionData.selectedOrders.contains(choice.displayOrder)}"
+                               class="bi bi-x-circle-fill text-danger fs-5"></i>
+                            <i th:if="${!choice.correct and !sessionData.selectedOrders.contains(choice.displayOrder)}"
+                               class="bi bi-circle text-muted fs-5"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div style="white-space: pre-wrap;" th:text="${choice.choiceText}"></div>
+                            <div class="mt-1">
+                                <span th:if="${choice.correct}" class="badge bg-success">正解</span>
+                                <span th:if="${sessionData.selectedOrders.contains(choice.displayOrder)}"
+                                      class="badge bg-dark">あなたの選択</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 採点バナー＆解説ボックス（REQ-04） -->
+                <div class="alert mb-4"
+                     th:classappend="${sessionData.lastCorrect} ? 'alert-success' : 'alert-danger'">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h4 class="alert-heading fw-bold mb-0">
+                            <span th:if="${sessionData.lastCorrect}">
+                                <i class="bi bi-emoji-smile-fill me-2"></i>正解！
+                            </span>
+                            <span th:unless="${sessionData.lastCorrect}">
+                                <i class="bi bi-emoji-frown-fill me-2"></i>不正解...
+                            </span>
+                        </h4>
+                        <span th:if="${sessionData.lastUnconfident}" class="badge bg-warning text-dark">
+                            <i class="bi bi-bookmark-star-fill me-1"></i>「自信なし」として記録済み
+                        </span>
+                    </div>
+                    <hr>
+                    <h6 class="fw-bold"><i class="bi bi-lightbulb-fill text-warning me-1"></i>解説</h6>
+                    <p class="mb-0" style="white-space: pre-wrap;" th:text="${question.explanation}"></p>
+                </div>
+
+                <!-- 次へボタン -->
+                <form th:action="@{/study/next}" method="post" class="text-end">
+                    <button type="submit" class="btn btn-primary px-5 fw-bold">
+                        <span th:if="${sessionData.hasNext()}">次の問題へ <i class="bi bi-arrow-right ms-1"></i></span>
+                        <span th:unless="${sessionData.hasNext()}">演習結果を見る <i class="bi bi-flag-fill ms-1"></i></span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
