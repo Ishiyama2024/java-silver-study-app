@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>学習条件設定 | Java SE Silver 学習支援</title>
+</head>
+<body>
+<section>
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white fw-bold">
+                    <i class="bi bi-sliders me-2"></i>学習モード：出題条件設定
+                </div>
+                <div class="card-body p-4">
+
+                    <div th:if="${errorMessage}" class="alert alert-warning d-flex align-items-center" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <div th:text="${errorMessage}">エラーメッセージ</div>
+                    </div>
+
+                    <form th:action="@{/study/start}" th:object="${setupForm}" method="post">
+                        <!-- ジャンル選択 -->
+                        <div class="mb-4">
+                            <label for="category" class="form-label fw-bold">1. 出題ジャンル（章別）</label>
+                            <select id="category" th:field="*{category}" class="form-select">
+                                <option value="">すべてのジャンル（ランダム出題）</option>
+                                <option th:each="cat : ${categories}"
+                                        th:value="${cat.name()}"
+                                        th:text="'第' + ${cat.chapterNo} + '章：' + ${cat.displayName}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- 対象フィルタ -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">2. 出題対象フィルタ</label>
+                            <div class="row g-2">
+                                <div class="col-md-4" th:each="ft : ${filterTypes}">
+                                    <div class="form-check border rounded p-3 h-100 bg-light">
+                                        <input class="form-check-input ms-0 me-2" type="radio"
+                                               th:field="*{filterType}"
+                                               th:id="'filter_' + ${ft.name()}"
+                                               th:value="${ft.name()}">
+                                        <label class="form-check-label fw-bold"
+                                               th:for="'filter_' + ${ft.name()}"
+                                               th:text="${ft.displayName}">
+                                        </label>
+                                        <div class="small text-muted mt-1" th:if="${ft.name() == 'WEAK_ONLY'}">
+                                            正答率60%未満 または 前回「自信なし」の問題
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 出題数 -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">3. 出題数（最大）</label>
+                            <div class="btn-group w-100" role="group">
+                                <th:block th:each="cnt : ${ {5, 10, 20, 30} }">
+                                    <input type="radio" class="btn-check" th:field="*{questionCount}"
+                                           th:id="'cnt_' + ${cnt}" th:value="${cnt}">
+                                    <label class="btn btn-outline-primary" th:for="'cnt_' + ${cnt}"
+                                           th:text="${cnt} + ' 問'"></label>
+                                </th:block>
+                            </div>
+                            <div class="form-text">※該当問題数が指定数より少ない場合は、該当する全問題が出題されます。</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between pt-3 border-top">
+                            <a th:href="@{/}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>トップへ戻る
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4 fw-bold">
+                                演習を開始する <i class="bi bi-play-fill ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>

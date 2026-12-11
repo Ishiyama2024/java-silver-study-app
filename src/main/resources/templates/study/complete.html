@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>演習完了 | Java SE Silver 学習支援</title>
+</head>
+<body>
+<section>
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-sm text-center p-4">
+                <div class="card-body">
+                    <i class="bi bi-trophy-fill text-warning display-3 mb-3"></i>
+                    <h2 class="fw-bold mb-2">学習セット完了！</h2>
+                    <p class="text-muted mb-4">今回の演習結果は学習履歴に保存されました。</p>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded border">
+                                <div class="small text-muted">正答数</div>
+                                <div class="h3 fw-bold text-primary mb-0">
+                                    <span th:text="${correctCount}">0</span> / <span th:text="${totalCount}">10</span> 問
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded border">
+                                <div class="small text-muted">今回の正答率</div>
+                                <div class="h3 fw-bold text-success mb-0" th:text="${accuracyRate} + ' %'">0.0 %</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                        <a th:href="@{/study/setup}" class="btn btn-primary px-4 fw-bold">
+                            続けて学習する
+                        </a>
+                        <a th:href="@{/}" class="btn btn-outline-secondary px-4">
+                            トップへ戻る
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
