@@ -15,6 +15,7 @@
 ---
 
 ## 2. 主な機能一覧
+<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/16fb24d5-fb9e-4649-b7f0-eb0ed483558d" />
 
 ### ① 学習モード（1問1答・弱点克服）
 * **柔軟な出題条件設定**: 章別ジャンル（全10章）・出題数・対象フィルタ（全問 / 未解答のみ / 苦手問題のみ）の組み合わせ抽出。
