@@ -25,7 +25,8 @@
 <img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/c7c53685-887a-4aa9-83bd-77f99b9a6994" />
 
 5. **IT-05（即時採点・確信度・REQ-03, REQ-04, REQ-08）**: 「自信なし」にチェックを入れて解答し、正誤判定・解説・記録済みバッジが表示されることを確認する。（結果: OK）
-<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/2237ec67-67d5-470b-ac9e-7ce82876e0e0" />
+<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/7942e23b-6f1d-466b-94c0-f3b035736099" />
+<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/4260740a-4628-4a13-941f-d776ae6c5847" />
 
 6. **IT-06（完了画面・統計反映・REQ-08）**: 全問解答後の完了画面に今回の成績が表示され、トップ画面の総解答数・全体正答率が更新されることを確認する。（結果: OK）
 <img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/711573e3-7d51-4e12-845b-df7468ea984c" />
