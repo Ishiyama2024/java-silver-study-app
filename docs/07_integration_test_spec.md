@@ -23,7 +23,6 @@
 4. **IT-04（UI切替・未選択ガード・REQ-03）**: 単一選択はラジオボタン、複数選択はチェックボックスで表示され、未選択送信時に警告メッセージが出ることを確認する。（結果: OK）
 <img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/0c181bd8-1806-4c5c-add9-0e334105a54c" />
 <img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/c7c53685-887a-4aa9-83bd-77f99b9a6994" />
-<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/f712cec2-3d1b-4f3c-b0de-fac65658a779" />
 
 5. **IT-05（即時採点・確信度・REQ-03, REQ-04, REQ-08）**: 「自信なし」にチェックを入れて解答し、正誤判定・解説・記録済みバッジが表示されることを確認する。（結果: OK）
 <img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/2237ec67-67d5-470b-ac9e-7ce82876e0e0" />
