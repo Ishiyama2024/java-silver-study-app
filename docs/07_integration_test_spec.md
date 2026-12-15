@@ -48,6 +48,7 @@
 
 11. **IT-11（解説時の自動注釈・REQ-12）**: 学習モード解説時とテスト結果画面で、専門用語のホバー要約（Tooltip）とクリック詳細（Modal）が動作し、`<T>` 等の記号も崩れないことを確認する。（結果: OK）
 <img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/d9d05eac-a620-474f-a4d4-27b81223dbcb" />
+<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/b5696612-8843-42a1-9346-c2a6ec7dff68" />
 
 12. **IT-12（用語集検索・REQ-13）**: 用語集画面で章別カテゴリ絞り込み・キーワード検索・クリアボタンが正常に動作することを確認する。（結果: OK）
 <img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/d61e163e-c5c5-4420-877f-f1fd666787ea" />
