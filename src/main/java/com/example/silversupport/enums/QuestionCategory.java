@@ -6,16 +6,14 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public enum QuestionCategory {
-    BASICS(1, "Javaの基本"),
-    DATA_TYPES(2, "基本データ型と文字列操作"),
-    OPERATORS(3, "演算子と判定構造"),
-    LOOPS(4, "制御構造（ループ）"),
-    ARRAYS(5, "配列の操作"),
-    INSTANCES_METHODS(6, "インスタンスとメソッド"),
-    INHERITANCE(7, "クラスの継承・インタフェース"),
-    FUNCTIONAL_LAMBDA(8, "関数型インタフェースとラムダ式"),
-    API_COLLECTIONS(9, "APIとコレクション操作"),
-    EXCEPTIONS(10, "例外処理");
+    BASICS(1, "Javaの概要と簡単なJavaプログラムの作成"),
+    DATA_TYPES(2, "Javaの基本データ型と文字列の操作"),
+    OPERATORS_CONTROL(3, "演算子と制御構造"),
+    CLASSES_INSTANCES(4, "クラスの定義とインスタンスの使用"),
+    INHERITANCE(5, "継承とインタフェースの使用"),
+    EXCEPTIONS(6, "例外処理"),
+    MOCK_EXAM_1(7, "模擬問題①"),
+    MOCK_EXAM_2(8, "模擬問題②");
 
     private final int chapterNo;
     private final String displayName;
