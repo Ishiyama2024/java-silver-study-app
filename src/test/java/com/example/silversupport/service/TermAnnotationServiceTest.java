@@ -51,4 +51,35 @@ class TermAnnotationServiceTest {
         // 長い方の「関数型インタフェース」が正しくspan化されていること
         assertTrue(result.contains("data-term-name=\"関数型インタフェース\""));
     }
+
+    @Test
+    @DisplayName("REQ-12：nullまたは空文字が渡された場合は空文字を返すこと")
+    void annotateText_nullOrEmpty() {
+        assertEquals("", termAnnotationService.annotateText(null));
+        assertEquals("", termAnnotationService.annotateText(""));
+    }
+
+    @Test
+    @DisplayName("REQ-13：用語集検索の4パターン分岐（カテゴリ＆キーワード／カテゴリのみ／キーワードのみ／全件）")
+    void searchTerms_allBranches() {
+        Term t = new Term();
+        t.setTermName("StringBuilder");
+        t.setCategory(QuestionCategory.BASICS);
+        t.setSummary("可変文字列");
+        t.setDetail("文字列結合に使用する");
+
+        when(termRepository.findByCategoryOrderByTermNameAsc(QuestionCategory.BASICS))
+                .thenReturn(List.of(t));
+        when(termRepository.findByTermNameContainingIgnoreCaseOrDetailContainingIgnoreCaseOrderByTermNameAsc("String", "String"))
+                .thenReturn(List.of(t));
+
+        // 1. カテゴリ ＋ キーワード両方指定
+        assertEquals(1, termAnnotationService.searchTerms(QuestionCategory.BASICS, "String").size());
+        // 2. カテゴリのみ指定（キーワード空文字）
+        assertEquals(1, termAnnotationService.searchTerms(QuestionCategory.BASICS, "").size());
+        // 3. キーワードのみ指定（カテゴリnull）
+        assertEquals(1, termAnnotationService.searchTerms(null, "String").size());
+        // 4. 条件なし全件取得
+        assertEquals(0, termAnnotationService.searchTerms(null, null).size());
+    }
 }

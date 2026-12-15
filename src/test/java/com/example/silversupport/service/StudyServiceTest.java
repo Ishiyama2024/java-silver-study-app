@@ -8,14 +8,25 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.example.silversupport.entity.StudyLog;
+import com.example.silversupport.repository.QuestionRepository;
+import com.example.silversupport.repository.StudyLogRepository;
 
 @ExtendWith(MockitoExtension.class)
 class StudyServiceTest {
 
-    @InjectMocks
+    // 1. DBアクセスをする脇役（Repository）は「偽物」として用意する
+    @Mock
+    private QuestionRepository questionRepository;
+
+    @Mock
+    private StudyLogRepository studyLogRepository;
+	
+    // 2. テストしたい主役（StudyService）は「本物」を作り、上の偽物2つを自動注入する
+	@InjectMocks
     private StudyService studyService;
 
     private StudyLog createLog(boolean isCorrect, boolean isUnconfident) {
@@ -60,4 +71,36 @@ class StudyServiceTest {
         );
         assertTrue(studyService.isWeakQuestion(logsDesc));
     }
+    
+    @Test
+    @DisplayName("問題抽出および解答採点・履歴保存の分岐テスト")
+    void extractAndSubmitAnswer() {
+        com.example.silversupport.entity.Question q = new com.example.silversupport.entity.Question();
+        q.setId(10L);
+        com.example.silversupport.entity.Choice c1 = new com.example.silversupport.entity.Choice();
+        c1.setDisplayOrder(1);
+        c1.setCorrect(true);
+        q.setChoices(List.of(c1));
+
+        org.mockito.Mockito.when(questionRepository.findByCategoryWithChoices(com.example.silversupport.enums.QuestionCategory.BASICS))
+                .thenReturn(List.of(q));
+        org.mockito.Mockito.when(studyLogRepository.findAllWithQuestionOrderByAnsweredAtDesc())
+                .thenReturn(List.of());
+
+        com.example.silversupport.dto.StudySetupForm form = new com.example.silversupport.dto.StudySetupForm();
+        form.setCategory(com.example.silversupport.enums.QuestionCategory.BASICS);
+        form.setFilterType(com.example.silversupport.enums.StudyFilterType.UNANSWERED);
+        form.setQuestionCount(5);
+
+        List<Long> ids = studyService.extractQuestionIds(form);
+        assertEquals(List.of(10L), ids);
+
+        // 解答採点（正解パターン）
+        com.example.silversupport.dto.StudySession session = new com.example.silversupport.dto.StudySession();
+        studyService.submitAnswer(session, q, List.of(1), true);
+        assertTrue(session.isLastCorrect());
+        assertTrue(session.isLastUnconfident());
+        assertEquals(1, session.getCorrectCount());
+    }
+
 }

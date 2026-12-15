@@ -76,4 +76,27 @@ class CsvImportServiceTest {
         // トランザクションのロールバックにより1行目もDBに保存されていないことを確認
         assertEquals(0, questionRepository.count());
     }
+    
+    @Test
+    @DisplayName("用語CSVの正常取込および不正行時のロールバック検証")
+    void importTerms_successAndRollback() {
+        String validTerms = """
+                term_name,category,summary,detail
+                ポリモーフィズム,INHERITANCE,多態性のこと,詳細説明テキスト
+                """;
+        int count = csvImportService.importTerms(
+                new ByteArrayInputStream(validTerms.getBytes(StandardCharsets.UTF_8)), "terms.csv");
+        assertEquals(1, count);
+
+        String invalidTerms = """
+                term_name,category,summary,detail
+                正常用語,BASICS,要約,詳細
+                不正用語,UNKNOWN_CAT,要約,詳細
+                """;
+        assertThrows(CsvImportException.class, () -> csvImportService.importTerms(
+                new ByteArrayInputStream(invalidTerms.getBytes(StandardCharsets.UTF_8)), "invalid_terms.csv"));
+        // ロールバックにより件数が1件のまま増えていないこと
+        assertEquals(1, termRepository.count());
+    }
+
 }
