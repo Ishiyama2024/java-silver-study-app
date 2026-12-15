@@ -36,9 +36,10 @@ class TermAnnotationServiceTest {
 
         Term t2 = new Term();
         t2.setTermName("関数型インタフェース");
-        t2.setCategory(QuestionCategory.FUNCTIONAL_LAMBDA);
+        t2.setCategory(QuestionCategory.INHERITANCE);
         t2.setSummary("抽象メソッドを1つだけ持つインタフェース");
         t2.setDetail("詳細2");
+
 
         when(termRepository.findAll()).thenReturn(List.of(t1, t2));
 
