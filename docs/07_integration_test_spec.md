@@ -25,3 +25,5 @@
 ## 3. 総合判定
 - **実施結果**: （WBS 6.2 実施後に記入）
 - **残課題・不具合**: なし
+
+<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/dd4000b3-bbd7-4b88-976c-fdfee3fd8461" />
