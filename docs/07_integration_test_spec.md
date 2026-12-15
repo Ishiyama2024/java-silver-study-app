@@ -32,6 +32,7 @@
 <img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/711573e3-7d51-4e12-845b-df7468ea984c" />
 
 7. **IT-07（模試開始・タイマー・REQ-05, REQ-06）**: フル模試（80問/180分）とハーフ模試（40問/90分）が開始でき、残り時間が1秒ごとに減ることを確認する。（結果: OK）
+<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/1c0503f7-8f8b-4c41-b465-d25107ce612e" />
 <img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/65f24b76-4185-4a8b-ac01-2a58ec89aa99" />
 
 8. **IT-08（見直しフラグ・ジャンプ・REQ-07）**: 「あとで見直す」チェック後に番号ナビゲーションで別問題へ移動し、元の問題へ戻っても選択とフラグが保持されることを確認する。（結果: OK）
