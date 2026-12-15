@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://thymeleaf.org"
+      th:replace="~{layout/base :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>学習履歴・弱点分析ダッシュボード | Java SE Silver 学習支援</title>
+</head>
+<body>
+<section>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-graph-up text-success me-2"></i>学習履歴・弱点分析ダッシュボード</h1>
+            <p class="text-muted small mb-0">これまでの学習・模擬試験の結果から、章別の習熟度と克服すべき弱点を可視化します。</p>
+        </div>
+        <a th:href="@{/study/setup}" class="btn btn-primary fw-bold">
+            <i class="bi bi-pencil-square me-1"></i>学習モードで復習する
+        </a>
+    </div>
+
+    <!-- 全体学習サマリー（4カード） -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100 border-primary border-opacity-50">
+                <div class="card-body text-center">
+                    <div class="small text-muted mb-1">総解答数</div>
+                    <div class="h3 fw-bold text-dark mb-0" th:text="${dashboard.totalAttempts} + ' 回'">0 回</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100 border-success border-opacity-50">
+                <div class="card-body text-center">
+                    <div class="small text-muted mb-1">総正答数</div>
+                    <div class="h3 fw-bold text-primary mb-0" th:text="${dashboard.totalCorrect} + ' 回'">0 回</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100 border-success">
+                <div class="card-body text-center">
+                    <div class="small text-muted mb-1">全体正答率（合格ライン63%）</div>
+                    <div class="h3 fw-bold mb-0"
+                         th:classappend="${dashboard.overallAccuracy >= 63.0} ? 'text-success' : 'text-danger'"
+                         th:text="${dashboard.formattedOverallAccuracy} + ' %'">0.0 %</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card shadow-sm h-100 border-warning">
+                <div class="card-body text-center">
+                    <div class="small text-muted mb-1">現在の苦手問題数</div>
+                    <div class="h3 fw-bold text-warning-emphasis mb-0" th:text="${dashboard.weakQuestionCount} + ' 問'">0 問</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- 左側：ジャンル別習熟度（第1章〜第10章） -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-bar-chart-fill text-primary me-2"></i>ジャンル別習熟度（章別正答率）
+                </div>
+                <div class="card-body">
+                    <div th:each="stat : ${dashboard.categoryStats}" class="mb-3">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-bold"
+                                  th:text="'第' + ${stat.category.chapterNo} + '章：' + ${stat.category.displayName}"></span>
+                            <span>
+                                <span class="text-muted me-2"
+                                      th:text="'(' + ${stat.correctCount} + '/' + ${stat.totalAttempts} + '問)'"></span>
+                                <span class="fw-bold"
+                                      th:classappend="${stat.totalAttempts == 0} ? 'text-muted' : (${stat.accuracyRate >= 63.0} ? 'text-success' : 'text-danger')"
+                                      th:text="${stat.totalAttempts == 0} ? '未演習' : ${stat.formattedRate} + '%'"></span>
+                            </span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar" role="progressbar"
+                                 th:classappend="${stat.accuracyRate >= 63.0} ? 'bg-success' : 'bg-danger'"
+                                 th:style="'width: ' + ${stat.progressPercent} + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右側：弱点キーワード TOP5（REQ-10） -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-bold">
+                    <i class="bi bi-exclamation-diamond-fill text-danger me-2"></i>弱点キーワード TOP5
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted mb-3">
+                        不正解または「自信なし」と記録された問題・解説に頻出するJava専門用語のランキングです。
+                    </p>
+
+                    <div th:if="${#lists.isEmpty(dashboard.topWeakKeywords)}" class="alert alert-light border text-muted small">
+                        まだ不正解・自信なしの履歴がないため、集計データはありません。
+                    </div>
+
+                    <div class="list-group" th:unless="${#lists.isEmpty(dashboard.topWeakKeywords)}">
+                        <div th:each="kw : ${dashboard.topWeakKeywords}"
+                             class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge me-2"
+                                      th:classappend="${kw.rank == 1} ? 'bg-danger' : (${kw.rank <= 3} ? 'bg-warning text-dark' : 'bg-secondary')"
+                                      th:text="${kw.rank} + '位'">1位</span>
+                                <a th:href="@{/terms(keyword=${kw.term.termName})}"
+                                   class="fw-bold text-decoration-none"
+                                   th:text="${kw.term.termName}">用語名</a>
+                                <div class="small text-muted mt-1" th:text="${kw.term.summary}">一言要約</div>
+                            </div>
+                            <span class="badge bg-danger-subtle text-danger border border-danger ms-2 flex-shrink-0"
+                                  th:text="${kw.missCount} + ' 回'">0 回</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 下部：苦手問題一覧テーブル（REQ-09, REQ-10） -->
+    <div class="card shadow-sm">
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="fw-bold">
+                <i class="bi bi-bookmark-x-fill text-warning me-2"></i>苦手問題一覧（正答率60%未満 または 最新履歴が「自信なし」）
+            </span>
+            <form th:if="${!#lists.isEmpty(dashboard.weakQuestions)}" th:action="@{/study/start}" method="post" class="m-0">
+                <input type="hidden" name="filterType" value="WEAK_ONLY">
+                <input type="hidden" name="questionCount" value="20">
+                <button type="submit" class="btn btn-sm btn-warning fw-bold">
+                    <i class="bi bi-play-fill me-1"></i>苦手問題だけを今すぐ演習する
+                </button>
+            </form>
+        </div>
+        <div class="card-body p-0">
+            <div th:if="${#lists.isEmpty(dashboard.weakQuestions)}" class="p-4 text-center text-muted">
+                現在、苦手問題に該当する問題はありません。素晴らしい習熟度です！
+            </div>
+
+            <div class="table-responsive" th:unless="${#lists.isEmpty(dashboard.weakQuestions)}">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>問題コード</th>
+                            <th>ジャンル</th>
+                            <th>問題文（抜粋）</th>
+                            <th class="text-center">正答率</th>
+                            <th>判定理由</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="wq : ${dashboard.weakQuestions}">
+                            <td class="fw-bold small text-nowrap" th:text="${wq.question.questionCode}">SAMPLE_01</td>
+                            <td class="small text-nowrap"
+                                th:text="'第' + ${wq.question.category.chapterNo} + '章：' + ${wq.question.category.displayName}"></td>
+                            <td class="small" th:text="${#strings.abbreviate(wq.question.questionText, 55)}">問題文</td>
+                            <td class="text-center text-nowrap">
+                                <span class="fw-bold"
+                                      th:classappend="${wq.accuracyRate < 60.0} ? 'text-danger' : 'text-dark'"
+                                      th:text="${wq.formattedRate} + '%'">0.0%</span>
+                                <span class="text-muted small"
+                                      th:text="'(' + ${wq.correctCount} + '/' + ${wq.attemptCount} + ')'"></span>
+                            </td>
+                            <td class="text-nowrap">
+                                <span class="badge bg-warning text-dark" th:text="${wq.weakReasonLabel}">判定理由</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+</body>
+</html>
