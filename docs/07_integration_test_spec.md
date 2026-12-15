@@ -58,9 +58,11 @@
 
 13. **IT-13（分析ダッシュボード・REQ-10）**: 分析画面で第1章〜第10章の習熟度バーと弱点キーワードTOP5が表示され、用語クリックで用語集の該当検索へ遷移することを確認する。（結果: OK）
 <img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/ee73300d-6e5d-438d-bfb4-bce4c05d3878" />
+<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/6feb5102-085b-49f6-a5aa-dd3419afed40" />
 
 14. **IT-14（苦手問題一覧・復習導線・REQ-09, REQ-10）**: 苦手問題一覧に該当問題が表示され、「苦手問題だけを今すぐ演習する」ボタンから該当問題のみの演習が始まることを確認する。（結果: OK）
-<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/6f02d3e0-33ee-46d3-bccc-b1a757e0449f" />
+<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/8552a4b6-cc1a-47c0-9980-e44a797ec44b" />
+<img width="2560" height="1392" alt="image" src="https://github.com/user-attachments/assets/05945321-a1ae-46f5-97fd-259dee836754" />
 
 ## 3. 総合判定
 - **実施結果**: （OK）
